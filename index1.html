@@ -1,0 +1,3391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Service Management</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    <style>
+        /* ============================================
+           CSS VARIABLES & RESET
+           ============================================ */
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --primary-dark: #3730a3;
+            --primary-bg: #eef2ff;
+            --success: #22c55e;
+            --success-bg: #dcfce7;
+            --warning: #f59e0b;
+            --warning-bg: #fef3c7;
+            --danger: #ef4444;
+            --danger-bg: #fecaca;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+            --transition: all 0.2s ease;
+            --sidebar-width: 260px;
+            --header-height: 68px;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+            --input-bg: #ffffff;
+            --input-border: #e2e8f0;
+            --modal-overlay: rgba(15, 23, 42, 0.5);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --input-bg: #1e293b;
+            --input-border: #334155;
+            --gray-50: #1e293b;
+            --gray-100: #334155;
+            --gray-200: #475569;
+            --gray-300: #64748b;
+            --gray-400: #94a3b8;
+            --gray-500: #94a3b8;
+            --gray-600: #cbd5e1;
+            --gray-700: #e2e8f0;
+            --gray-800: #f1f5f9;
+            --gray-900: #f8fafc;
+            --primary-bg: #1e293b;
+            --modal-overlay: rgba(0, 0, 0, 0.7);
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            transition: var(--transition);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ============================================
+           SCROLLBAR
+           ============================================ */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-400);
+        }
+
+        /* ============================================
+           LANDING PAGE
+           ============================================ */
+        .landing-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eef2ff 0%, #c7d2fe 100%);
+            padding: 20px;
+            width: 100%;
+        }
+        [data-theme="dark"] .landing-page {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+        .landing-container {
+            max-width: 1200px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 48px 56px;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+        .landing-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .landing-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .landing-logo i {
+            font-size: 40px;
+            color: var(--primary);
+            background: var(--primary-bg);
+            padding: 14px;
+            border-radius: 16px;
+        }
+        .landing-logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .landing-logo p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .landing-content h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+        .landing-content p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .landing-features {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .landing-features span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .landing-features i {
+            color: var(--primary);
+            font-size: 18px;
+        }
+        .btn-lg {
+            padding: 12px 32px;
+            font-size: 16px;
+        }
+        .landing-image img {
+            width: 100%;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+        }
+        @media (max-width: 992px) {
+            .landing-container {
+                grid-template-columns: 1fr;
+                padding: 32px 24px;
+                text-align: center;
+            }
+            .landing-logo {
+                justify-content: center;
+            }
+            .landing-features {
+                justify-content: center;
+            }
+            .landing-image {
+                order: -1;
+            }
+        }
+
+        /* ============================================
+           LOGIN MODAL (overlay)
+           ============================================ */
+        .login-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-modal-overlay.show {
+            display: flex;
+        }
+        .login-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            padding: 48px 40px;
+            width: 100%;
+            max-width: 420px;
+            transition: var(--transition);
+            position: relative;
+        }
+        .login-card .close-modal-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .login-card .close-modal-btn:hover {
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+        .login-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .login-logo i {
+            font-size: 48px;
+            color: var(--primary);
+            background: var(--primary-bg);
+            padding: 16px;
+            border-radius: 16px;
+        }
+        .login-logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 12px;
+            color: var(--text-primary);
+        }
+        .login-logo p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .login-card .form-group {
+            margin-bottom: 20px;
+        }
+        .login-card label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .login-card .input-wrap {
+            position: relative;
+        }
+        .login-card .input-wrap i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+        }
+        .login-card .input-wrap input {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            border: 1.5px solid var(--input-border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            transition: var(--transition);
+            outline: none;
+        }
+        .login-card .input-wrap input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+        .login-card .input-wrap .toggle-pwd {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--gray-400);
+        }
+        .login-card .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 24px;
+            color: var(--text-secondary);
+        }
+        .login-card .form-options label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-weight: 400;
+        }
+        .login-card .form-options a {
+            color: var(--primary);
+            font-weight: 500;
+        }
+        .login-card .form-options a:hover {
+            text-decoration: underline;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .login-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+        .login-error {
+            background: var(--danger-bg);
+            color: var(--danger);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .login-error.show {
+            display: block;
+        }
+        .login-success {
+            background: var(--success-bg);
+            color: var(--success);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .login-success.show {
+            display: block;
+        }
+        .login-card .admin-badge {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: var(--gray-400);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* ============================================
+           SIDEBAR (dark theme by default for corporate look)
+           ============================================ */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: #1e293b;
+            color: #f1f5f9;
+            padding: 0 16px 20px;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            z-index: 1000;
+            overflow-y: auto;
+            border-right: none;
+        }
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 8px 20px;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 16px;
+        }
+        .sidebar-brand i {
+            font-size: 28px;
+            color: var(--primary-light);
+        }
+        .sidebar-brand span {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+        .sidebar-brand small {
+            font-size: 10px;
+            font-weight: 400;
+            color: #94a3b8;
+            display: block;
+            margin-top: -2px;
+        }
+        .sidebar-nav {
+            flex: 1;
+        }
+        .sidebar-nav .nav-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 8px 6px;
+        }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition);
+            margin-bottom: 2px;
+            cursor: pointer;
+        }
+        .sidebar-nav a:hover {
+            background: #334155;
+            color: #ffffff;
+        }
+        .sidebar-nav a.active {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+        }
+        .sidebar-nav a i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+        .sidebar-nav a .badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .sidebar-footer {
+            border-top: 1px solid #334155;
+            padding-top: 12px;
+            margin-top: 8px;
+        }
+        .sidebar-footer a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .sidebar-footer a:hover {
+            background: #334155;
+            color: #f1f5f9;
+        }
+        .sidebar-footer a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        [data-theme="dark"] .sidebar {
+            background: #0f172a;
+        }
+        [data-theme="dark"] .sidebar-brand {
+            border-bottom-color: #1e293b;
+        }
+        [data-theme="dark"] .sidebar-footer {
+            border-top-color: #1e293b;
+        }
+
+        /* ============================================
+           MAIN CONTENT
+           ============================================ */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ============================================
+           HEADER
+           ============================================ */
+        .header {
+            height: var(--header-height);
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .header-left .hamburger {
+            display: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+        .header-left .hamburger:hover {
+            background: var(--gray-100);
+        }
+        .header-left h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-right .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            padding: 0 14px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+        .header-right .search-box:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+        .header-right .search-box input {
+            border: none;
+            background: transparent;
+            padding: 8px 10px 8px 0;
+            font-size: 13px;
+            outline: none;
+            color: var(--text-primary);
+            width: 180px;
+        }
+        .header-right .search-box i {
+            color: var(--gray-400);
+            font-size: 14px;
+        }
+        .header-right .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+        .header-right .icon-btn:hover {
+            background: var(--gray-100);
+        }
+        .header-right .icon-btn .dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid var(--card-bg);
+        }
+        .header-right .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 14px 6px 10px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+        .header-right .profile:hover {
+            background: var(--gray-100);
+            border-color: var(--border-color);
+        }
+        .header-right .profile .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .header-right .profile .name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .header-right .profile .role {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================
+           PAGE CONTENT
+           ============================================ */
+        .page-content {
+            padding: 24px 28px 40px;
+            flex: 1;
+        }
+
+        /* ============================================
+           DASHBOARD STATS
+           ============================================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        .stat-card .icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .stat-card .icon.blue {
+            background: #dbeafe;
+            color: #3b82f6;
+        }
+        .stat-card .icon.green {
+            background: #dcfce7;
+            color: #22c55e;
+        }
+        .stat-card .icon.orange {
+            background: #fef3c7;
+            color: #f59e0b;
+        }
+        .stat-card .icon.red {
+            background: #fecaca;
+            color: #ef4444;
+        }
+        .stat-card .icon.purple {
+            background: #e9d5ff;
+            color: #8b5cf6;
+        }
+        .stat-card .icon.cyan {
+            background: #cffafe;
+            color: #06b6d4;
+        }
+        .stat-card .icon.pink {
+            background: #fbcfe8;
+            color: #ec4899;
+        }
+        .stat-card .icon.indigo {
+            background: #c7d2fe;
+            color: #4f46e5;
+        }
+        .stat-card .info h3 {
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--text-primary);
+        }
+        .stat-card .info span {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================
+           CHARTS
+           ============================================ */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        .chart-box {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+        .chart-box h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+        .chart-box canvas {
+            max-height: 200px;
+            max-width: 100%;
+        }
+
+        /* ============================================
+           SECTION / PAGE
+           ============================================ */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .section-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .section-header .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* ============================================
+           BUTTONS
+           ============================================ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+        }
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+        .btn-success:hover {
+            background: #16a34a;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        .btn-warning {
+            background: var(--warning);
+            color: #fff;
+        }
+        .btn-warning:hover {
+            background: #d97706;
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-color);
+        }
+        .btn-outline:hover {
+            background: var(--gray-100);
+            border-color: var(--gray-300);
+        }
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 12px;
+        }
+        .btn-xs {
+            padding: 3px 10px;
+            font-size: 11px;
+        }
+
+        /* ============================================
+           TABLE
+           ============================================ */
+        .table-wrap {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .table-wrap .table-toolbar {
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--gray-50);
+        }
+        .table-wrap .table-toolbar input,
+        .table-wrap .table-toolbar select {
+            padding: 7px 12px;
+            border: 1.5px solid var(--input-border);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            outline: none;
+            transition: var(--transition);
+            min-width: 120px;
+        }
+        .table-wrap .table-toolbar input:focus,
+        .table-wrap .table-toolbar select:focus {
+            border-color: var(--primary);
+        }
+        .table-wrap .table-scroll {
+            overflow-x: auto;
+        }
+        .table-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .table-wrap th {
+            background: var(--gray-50);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+        .table-wrap td {
+            padding: 11px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+            vertical-align: middle;
+        }
+        .table-wrap tr:hover td {
+            background: var(--gray-50);
+        }
+        .table-wrap .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-badge.available {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+        .status-badge.busy {
+            background: var(--warning-bg);
+            color: var(--warning);
+        }
+        .status-badge.inactive {
+            background: var(--gray-200);
+            color: var(--gray-500);
+        }
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .status-badge.confirmed {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        .status-badge.in_progress {
+            background: #e9d5ff;
+            color: #7c3aed;
+        }
+        .status-badge.completed {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        .status-badge.cancelled {
+            background: #fecaca;
+            color: #dc2626;
+        }
+        .table-wrap .actions-cell {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .table-wrap .actions-cell .btn-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+        .table-wrap .actions-cell .btn-icon:hover {
+            background: var(--gray-200);
+        }
+        .table-wrap .actions-cell .btn-icon.edit:hover {
+            color: var(--primary);
+            background: var(--primary-bg);
+        }
+        .table-wrap .actions-cell .btn-icon.delete:hover {
+            color: var(--danger);
+            background: var(--danger-bg);
+        }
+        .table-wrap .actions-cell .btn-icon.view:hover {
+            color: var(--success);
+            background: var(--success-bg);
+        }
+        .table-wrap .empty-row td {
+            padding: 40px 16px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        .table-wrap .loading-row td {
+            padding: 40px 16px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================
+           MODAL
+           ============================================ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--modal-overlay);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(2px);
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            padding: 32px 36px;
+            animation: modalIn 0.2s ease;
+        }
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .modal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .modal .modal-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .modal .modal-header .close-btn {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 4px;
+            transition: var(--transition);
+        }
+        .modal .modal-header .close-btn:hover {
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+        .modal .form-group {
+            margin-bottom: 16px;
+        }
+        .modal .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .modal .form-group input,
+        .modal .form-group select,
+        .modal .form-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid var(--input-border);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            transition: var(--transition);
+            outline: none;
+            font-family: inherit;
+        }
+        .modal .form-group input:focus,
+        .modal .form-group select:focus,
+        .modal .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+        .modal .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        .modal .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .modal .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+        .modal .modal-footer .btn {
+            padding: 9px 24px;
+        }
+
+        /* ============================================
+           TOAST NOTIFICATIONS
+           ============================================ */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 380px;
+            width: 100%;
+        }
+        .toast {
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            box-shadow: var(--shadow-lg);
+            border-left: 4px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+        .toast.success {
+            border-left-color: var(--success);
+        }
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+        .toast .toast-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .toast.success .toast-icon {
+            color: var(--success);
+        }
+        .toast.error .toast-icon {
+            color: var(--danger);
+        }
+        .toast.warning .toast-icon {
+            color: var(--warning);
+        }
+        .toast .toast-msg {
+            font-size: 13px;
+            font-weight: 500;
+            flex: 1;
+        }
+        .toast .toast-close {
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0 4px;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            .charts-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-wrapper {
+                margin-left: 0;
+            }
+            .header-left .hamburger {
+                display: block;
+            }
+            .header-right .search-box input {
+                width: 120px;
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .modal .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 16px;
+            }
+            .page-content {
+                padding: 16px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+                gap: 10px;
+            }
+            .stat-card {
+                padding: 12px 14px;
+                flex-direction: column;
+                text-align: center;
+            }
+            .stat-card .icon {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            .stat-card .info h3 {
+                font-size: 18px;
+            }
+            .header-right .profile .name,
+            .header-right .profile .role {
+                display: none;
+            }
+            .header-right .search-box input {
+                width: 90px;
+            }
+            .modal {
+                padding: 24px 20px;
+            }
+            .section-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .section-header .actions {
+                justify-content: stretch;
+            }
+            .section-header .actions .btn {
+                flex: 1;
+                justify-content: center;
+            }
+            .table-wrap .table-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .table-wrap .table-toolbar input,
+            .table-wrap .table-toolbar select {
+                width: 100%;
+                min-width: unset;
+            }
+            .login-card {
+                padding: 32px 24px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .header-right .search-box {
+                display: none;
+            }
+            .sidebar {
+                width: 100%;
+                max-width: 320px;
+            }
+            .login-card {
+                padding: 24px 18px;
+            }
+        }
+
+        /* ============================================
+           SIDEBAR OVERLAY (mobile)
+           ============================================ */
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            display: none;
+        }
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        /* ============================================
+           MISC
+           ============================================ */
+        .text-muted {
+            color: var(--text-secondary);
+        }
+        .text-center {
+            text-align: center;
+        }
+        .mt-2 {
+            margin-top: 12px;
+        }
+        .mb-2 {
+            margin-bottom: 12px;
+        }
+        .flex {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .gap-1 {
+            gap: 6px;
+        }
+        .fw-600 {
+            font-weight: 600;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        /* ============================================================
+           NEW HOME + LOGIN SCREEN — Smart Service Management
+           ============================================================ */
+        .landing-page {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            background: linear-gradient(120deg, #061b2d 0%, #0b3b66 48%, #1269b2 100%);
+        }
+
+        .landing-container {
+            width: min(1100px, 100%);
+            min-height: 680px;
+            display: grid;
+            grid-template-columns: 1.02fr 0.98fr;
+            gap: 0;
+            padding: 0;
+            overflow: hidden;
+            border-radius: 28px;
+            background: #ffffff;
+            box-shadow: 0 25px 70px rgba(0,0,0,.30);
+        }
+
+        .landing-content {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 26px;
+            padding: 60px 58px;
+            color: #ffffff;
+            background: linear-gradient(145deg, #0b3154 0%, #0b5bb5 55%, #116df5 100%);
+        }
+
+        .landing-content::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            right: -130px;
+            bottom: -160px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.08);
+        }
+
+        .landing-brand {
+            position: relative;
+            z-index: 1;
+        }
+
+        .landing-logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 56px;
+        }
+
+        .landing-logo i {
+            width: 72px;
+            height: 72px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            border-radius: 20px;
+            font-size: 34px;
+            color: #ffffff;
+            background: rgba(255,255,255,.13);
+            border: 1px solid rgba(255,255,255,.10);
+        }
+
+        .landing-logo h1 {
+            margin: 0;
+            color: #ffffff;
+            font-size: 28px;
+            line-height: 1.15;
+            font-weight: 800;
+        }
+
+        .landing-logo p {
+            margin-top: 6px;
+            color: rgba(255,255,255,.72);
+            font-size: 14px;
+        }
+
+        .landing-content h2 {
+            position: relative;
+            z-index: 1;
+            max-width: 520px;
+            margin: 0 0 18px;
+            color: #ffffff;
+            font-size: clamp(34px, 4vw, 48px);
+            line-height: 1.08;
+            font-weight: 800;
+        }
+
+        .landing-content > .landing-description {
+            position: relative;
+            z-index: 1;
+            max-width: 520px;
+            margin: 0;
+            color: rgba(255,255,255,.78);
+            font-size: 17px;
+            line-height: 1.75;
+        }
+
+        .landing-features {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 6px;
+        }
+
+        .landing-features span {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 13px;
+            border-radius: 999px;
+            color: rgba(255,255,255,.88);
+            background: rgba(255,255,255,.09);
+            border: 1px solid rgba(255,255,255,.10);
+            font-size: 13px;
+        }
+
+        .landing-features i { color: #ffffff; font-size: 14px; }
+
+        .landing-footer {
+            position: relative;
+            z-index: 1;
+            color: rgba(255,255,255,.55);
+            font-size: 13px;
+        }
+
+        .login-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            padding: 52px 58px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            padding: 0;
+            border-radius: 0;
+            box-shadow: none;
+            background: transparent;
+            position: relative;
+        }
+
+        .login-card .close-modal-btn { display: none; }
+
+        .login-logo {
+            display: none;
+        }
+
+        .login-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            min-height: 34px;
+            padding: 0 17px;
+            margin-bottom: 22px;
+            border-radius: 999px;
+            color: #ffffff;
+            background: #1677ee;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .2px;
+        }
+
+        .login-heading {
+            margin: 0;
+            color: #111827;
+            font-size: 35px;
+            line-height: 1.15;
+            font-weight: 800;
+        }
+
+        .login-subheading {
+            margin: 9px 0 30px;
+            color: #6b7280;
+            font-size: 16px;
+        }
+
+        .login-card .form-group { margin-bottom: 20px; }
+        .login-card .form-group > label {
+            display: block;
+            margin-bottom: 9px;
+            color: #1f2937;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .login-card .input-wrap {
+            position: relative;
+        }
+
+        .login-card .input-wrap > i {
+            display: none;
+        }
+
+        .login-card .input-wrap input {
+            width: 100%;
+            height: 56px;
+            padding: 0 52px 0 16px;
+            border: 1px solid #d9dee7;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #1f2937;
+            font-size: 15px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .login-card .input-wrap input:focus {
+            border-color: #1677ee;
+            box-shadow: 0 0 0 4px rgba(22,119,238,.10);
+        }
+
+        .login-card .toggle-pwd {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 48px;
+            height: 56px;
+            display: grid;
+            place-items: center;
+            color: #8b95a5;
+            cursor: pointer;
+        }
+
+        .login-card .form-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 2px 0 26px;
+            color: #4b5563;
+            font-size: 14px;
+        }
+
+        .login-card .form-options label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+        }
+
+        .login-card .form-options input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: #1677ee;
+        }
+
+        .login-card .form-options a {
+            color: #1677ee;
+            text-decoration: underline;
+        }
+
+        .login-card .login-btn {
+            width: 100%;
+            height: 56px;
+            border: 0;
+            border-radius: 12px;
+            color: #ffffff;
+            background: #1677ee;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform .15s, box-shadow .2s, background .2s;
+        }
+
+        .login-card .login-btn:hover {
+            background: #0868dc;
+            box-shadow: 0 10px 24px rgba(22,119,238,.22);
+            transform: translateY(-1px);
+        }
+
+        .demo-credentials {
+            margin-top: 26px;
+            padding: 17px;
+            border-radius: 13px;
+            background: #eef5ff;
+            border: 1px solid #dceaff;
+            color: #68758a;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .demo-credentials strong {
+            color: #25344d;
+            font-size: 14px;
+        }
+
+        .login-error, .login-success { margin-bottom: 18px; }
+
+        @media (max-width: 900px) {
+            .landing-page { padding: 16px; }
+            .landing-container { grid-template-columns: 1fr; min-height: auto; max-width: 620px; }
+            .landing-content { padding: 40px 32px; min-height: 420px; }
+            .landing-logo { margin-bottom: 34px; }
+            .landing-content h2 { font-size: 34px; }
+            .login-panel { padding: 40px 32px; }
+        }
+
+        @media (max-width: 520px) {
+            .landing-page { padding: 0; }
+            .landing-container { border-radius: 0; }
+            .landing-content { padding: 34px 24px; }
+            .landing-logo h1 { font-size: 23px; }
+            .landing-logo i { width: 58px; height: 58px; font-size: 26px; border-radius: 16px; }
+            .landing-content h2 { font-size: 30px; }
+            .login-panel { padding: 36px 24px 44px; }
+            .login-heading { font-size: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================
+    HOME + LOGIN PAGE (visible before login)
+    ========================================== -->
+    <section id="landingPage" class="landing-page">
+        <div class="landing-container">
+            <div class="landing-content">
+                <div class="landing-brand">
+                    <div class="landing-logo">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                        <div>
+                            <h1>Smart Service</h1>
+                            <p>Management System</p>
+                        </div>
+                    </div>
+
+                    <h2>Manage Your Services Smarter</h2>
+                    <p class="landing-description">
+                        Manage services, providers, customers, bookings and reports from one professional dashboard.
+                        Keep your service operations organized, fast and easy to monitor.
+                    </p>
+
+                    <div class="landing-features">
+                        <span><i class="fa-solid fa-bolt"></i> Fast &amp; Reliable</span>
+                        <span><i class="fa-solid fa-shield-halved"></i> Secure</span>
+                        <span><i class="fa-solid fa-chart-line"></i> Analytics</span>
+                    </div>
+                </div>
+
+                <div class="landing-footer">Smart Service Management System</div>
+            </div>
+
+            <div class="login-panel">
+                <div id="loginModal" class="login-card">
+                    <div class="login-eyebrow">ADMIN PORTAL</div>
+                    <h2 class="login-heading">Welcome back</h2>
+                    <p class="login-subheading">Sign in to continue.</p>
+
+                    <div id="loginError" class="login-error">
+                        <i class="fa-solid fa-circle-exclamation"></i> Invalid username or password.
+                    </div>
+                    <div id="loginSuccess" class="login-success">
+                        <i class="fa-solid fa-check-circle"></i> Login successful! Opening dashboard...
+                    </div>
+
+                    <form id="loginForm" autocomplete="off">
+                        <div class="form-group">
+                            <label for="username">Email / Username</label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-user"></i>
+                                <input type="text" id="username" value="admin" placeholder="Enter username" required />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="password" value="admin123" placeholder="Enter password" required />
+                                <span class="toggle-pwd" id="togglePwd" title="Show password">
+                                    <i class="fa-solid fa-eye"></i>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="form-options">
+                            <label><input id="rememberMe" type="checkbox" checked /> Remember me</label>
+                            <a href="#" id="forgotPasswordLink">Forgot password?</a>
+                        </div>
+
+                        <button type="submit" class="login-btn">Sign In</button>
+                    </form>
+
+                    <div class="demo-credentials">
+                        Demo credentials<br />
+                        <strong>admin / admin123</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+    SIDEBAR OVERLAY (mobile)
+    ========================================== -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- ==========================================
+    MAIN APP (hidden until login)
+    ========================================== -->
+    <div id="appMain" style="display:none; width:100%;">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <div>
+                    <span>Smart Service</span>
+                    <small>Management</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">Main</div>
+                <a class="active" data-page="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+                <a data-page="services"><i class="fa-solid fa-briefcase"></i> Services</a>
+                <a data-page="providers"><i class="fa-solid fa-user-tie"></i> Providers</a>
+                <a data-page="customers"><i class="fa-solid fa-users"></i> Customers</a>
+                <a data-page="bookings"><i class="fa-solid fa-calendar-check"></i> Bookings</a>
+                <a data-page="categories"><i class="fa-solid fa-tags"></i> Categories</a>
+                <a data-page="reports"><i class="fa-solid fa-chart-bar"></i> Reports</a>
+                <div class="nav-label" style="margin-top:8px;">Other</div>
+                <a data-page="about"><i class="fa-solid fa-circle-info"></i> About</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            </div>
+        </aside>
+
+        <!-- MAIN WRAPPER -->
+        <div class="main-wrapper">
+
+            <!-- HEADER -->
+            <header class="header">
+                <div class="header-left">
+                    <span class="hamburger" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></span>
+                    <h2 id="pageTitle">Dashboard</h2>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="globalSearch" placeholder="Search..." />
+                    </div>
+                    <button class="icon-btn" id="darkToggle" title="Toggle Dark Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    <button class="icon-btn" id="notifBtn" title="Notifications">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="dot"></span>
+                    </button>
+                    <div class="profile">
+                        <div class="avatar">A</div>
+                        <div>
+                            <div class="name">Admin</div>
+                            <div class="role">Administrator</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- PAGE CONTENT -->
+            <div class="page-content">
+
+                <!-- ==========================================
+                DASHBOARD
+                ========================================== -->
+                <section id="page-dashboard" class="page-section active">
+                    <div class="stats-grid" id="statsGrid">
+                        <!-- populated by JS -->
+                    </div>
+                    <div class="charts-grid">
+                        <div class="chart-box"><h4>Services by Category</h4><canvas id="chartCategory"></canvas></div>
+                        <div class="chart-box"><h4>Booking Status</h4><canvas id="chartBookingStatus"></canvas></div>
+                        <div class="chart-box"><h4>Service Status</h4><canvas id="chartServiceStatus"></canvas></div>
+                        <div class="chart-box"><h4>Monthly Bookings</h4><canvas id="chartMonthly"></canvas></div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                SERVICES
+                ========================================== -->
+                <section id="page-services" class="page-section">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-briefcase"></i> Services</h3>
+                        <div class="actions">
+                            <button class="btn btn-primary" id="addServiceBtn"><i class="fa-solid fa-plus"></i> Add Service</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <div class="table-toolbar">
+                            <input type="text" id="serviceSearch" placeholder="Search services..." />
+                            <select id="serviceCategoryFilter"><option value="">All Categories</option></select>
+                            <select id="serviceStatusFilter"><option value="">All Status</option><option value="AVAILABLE">Available</option><option value="BUSY">Busy</option><option value="INACTIVE">Inactive</option></select>
+                            <select id="serviceSort"><option value="name">Sort: Name</option><option value="priceLow">Price: Low→High</option><option value="priceHigh">Price: High→Low</option><option value="rating">Rating: High→Low</option></select>
+                            <button class="btn btn-sm btn-outline" id="clearServiceFilters"><i class="fa-solid fa-undo"></i> Clear</button>
+                        </div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>ID</th><th>Service</th><th>Category</th><th>Provider</th><th>Price</th><th>Status</th><th>Rating</th><th>Location</th><th>Actions</th></tr></thead>
+                                <tbody id="serviceTableBody"><tr class="loading-row"><td colspan="9">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                PROVIDERS
+                ========================================== -->
+                <section id="page-providers" class="page-section">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-user-tie"></i> Providers</h3>
+                        <div class="actions">
+                            <button class="btn btn-primary" id="addProviderBtn"><i class="fa-solid fa-plus"></i> Add Provider</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <div class="table-toolbar">
+                            <input type="text" id="providerSearch" placeholder="Search providers..." />
+                            <select id="providerSpecializationFilter"><option value="">All Specializations</option></select>
+                            <select id="providerAvailabilityFilter"><option value="">All</option><option value="AVAILABLE">Available</option><option value="BUSY">Busy</option></select>
+                        </div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Specialization</th><th>Experience</th><th>Location</th><th>Availability</th><th>Rating</th><th>Actions</th></tr></thead>
+                                <tbody id="providerTableBody"><tr class="loading-row"><td colspan="10">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                CUSTOMERS
+                ========================================== -->
+                <section id="page-customers" class="page-section">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-users"></i> Customers</h3>
+                        <div class="actions">
+                            <button class="btn btn-primary" id="addCustomerBtn"><i class="fa-solid fa-plus"></i> Add Customer</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <div class="table-toolbar">
+                            <input type="text" id="customerSearch" placeholder="Search customers..." />
+                        </div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>City</th><th>Registered</th><th>Actions</th></tr></thead>
+                                <tbody id="customerTableBody"><tr class="loading-row"><td colspan="8">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                BOOKINGS
+                ========================================== -->
+                <section id="page-bookings" class="page-section">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-calendar-check"></i> Bookings</h3>
+                        <div class="actions">
+                            <button class="btn btn-primary" id="addBookingBtn"><i class="fa-solid fa-plus"></i> Create Booking</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <div class="table-toolbar">
+                            <input type="text" id="bookingSearch" placeholder="Search bookings..." />
+                            <select id="bookingStatusFilter"><option value="">All Status</option><option value="PENDING">Pending</option><option value="CONFIRMED">Confirmed</option><option value="IN_PROGRESS">In Progress</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option></select>
+                        </div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>ID</th><th>Customer</th><th>Service</th><th>Provider</th><th>Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+                                <tbody id="bookingTableBody"><tr class="loading-row"><td colspan="8">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                CATEGORIES
+                ========================================== -->
+                <section id="page-categories" class="page-section">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-tags"></i> Categories</h3>
+                        <div class="actions">
+                            <button class="btn btn-primary" id="addCategoryBtn"><i class="fa-solid fa-plus"></i> Add Category</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+                                <tbody id="categoryTableBody"><tr class="loading-row"><td colspan="5">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                REPORTS
+                ========================================== -->
+                <section id="page-reports" class="page-section">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-chart-bar"></i> Reports</h3>
+                        <div class="actions">
+                            <button class="btn btn-sm btn-outline" id="exportCsvBtn"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                            <button class="btn btn-sm btn-outline" id="printReportBtn"><i class="fa-solid fa-print"></i> Print</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap" style="padding:20px;">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:20px;">
+                            <div><label style="font-size:13px;font-weight:500;color:var(--text-secondary);">Date From</label><input type="date" id="reportDateFrom" style="width:100%;padding:8px 12px;border:1.5px solid var(--input-border);border-radius:var(--radius-sm);background:var(--input-bg);color:var(--text-primary);" /></div>
+                            <div><label style="font-size:13px;font-weight:500;color:var(--text-secondary);">Date To</label><input type="date" id="reportDateTo" style="width:100%;padding:8px 12px;border:1.5px solid var(--input-border);border-radius:var(--radius-sm);background:var(--input-bg);color:var(--text-primary);" /></div>
+                            <div><label style="font-size:13px;font-weight:500;color:var(--text-secondary);">Category</label><select id="reportCategory" style="width:100%;padding:8px 12px;border:1.5px solid var(--input-border);border-radius:var(--radius-sm);background:var(--input-bg);color:var(--text-primary);"><option value="">All</option></select></div>
+                            <div><label style="font-size:13px;font-weight:500;color:var(--text-secondary);">Status</label><select id="reportStatus" style="width:100%;padding:8px 12px;border:1.5px solid var(--input-border);border-radius:var(--radius-sm);background:var(--input-bg);color:var(--text-primary);"><option value="">All</option><option value="AVAILABLE">Available</option><option value="BUSY">Busy</option><option value="INACTIVE">Inactive</option></select></div>
+                        </div>
+                        <div id="reportContent"><p class="text-muted">Select filters and click "Apply" to generate report.</p></div>
+                        <div style="margin-top:16px;"><button class="btn btn-primary" id="applyReportBtn"><i class="fa-solid fa-filter"></i> Apply Report</button></div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                ABOUT
+                ========================================== -->
+                <section id="page-about" class="page-section">
+                    <div style="background:var(--card-bg);border-radius:var(--radius);padding:32px;border:1px solid var(--border-color);box-shadow:var(--shadow);">
+                        <h3 style="font-size:22px;margin-bottom:12px;"><i class="fa-solid fa-circle-info" style="color:var(--primary);"></i> About Smart Service Management</h3>
+                        <p style="color:var(--text-secondary);line-height:1.7;max-width:640px;">
+                            A full-stack service management platform built with <strong>Spring Boot</strong> and <strong>MySQL</strong>.
+                            Manage services, providers, customers, bookings, categories, and generate reports — all from a modern,
+                            responsive dashboard.
+                        </p>
+                        <div style="margin-top:16px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text-secondary);">
+                            <span><i class="fa-brands fa-java"></i> Java 21</span>
+                            <span><i class="fa-solid fa-leaf"></i> Spring Boot 4.x</span>
+                            <span><i class="fa-solid fa-database"></i> MySQL 8.x</span>
+                            <span><i class="fa-brands fa-js"></i> JavaScript + Chart.js</span>
+                        </div>
+                        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-color);">
+                            <p style="font-size:13px;color:var(--text-secondary);">📌 <strong>Demo Credentials:</strong> admin / admin123</p>
+                            <p style="font-size:13px;color:var(--text-secondary);">🔗 Backend API: <code>http://localhost:8080/api</code></p>
+                        </div>
+                    </div>
+                </section>
+
+            </div><!-- /page-content -->
+        </div><!-- /main-wrapper -->
+    </div><!-- /appMain -->
+
+    <!-- ==========================================
+    MODAL CONTAINER
+    ========================================== -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal" id="modalContent">
+            <div class="modal-header">
+                <h3 id="modalTitle">Modal</h3>
+                <button class="close-btn" id="modalCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+    TOAST CONTAINER
+    ========================================== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ============================================================
+        //  CONFIG
+        // ============================================================
+        const API_BASE = 'http://localhost:8080';
+        const DEMO_CREDENTIALS = { username: 'admin', password: 'admin123' };
+
+        // ============================================================
+        //  STATE
+        // ============================================================
+        let currentPage = 'dashboard';
+        let charts = {};
+        let allServices = [];
+        let allProviders = [];
+        let allCustomers = [];
+        let allBookings = [];
+        let allCategories = [];
+
+        // ============================================================
+        //  DOM REFS
+        // ============================================================
+        const $ = id => document.getElementById(id);
+        const landingPage = $('landingPage');
+        const loginModal = $('loginModal');
+        const loginForm = $('loginForm');
+        const loginError = $('loginError');
+        const loginSuccess = $('loginSuccess');
+        const goToLoginBtn = $('goToLoginBtn');
+        const forgotPasswordLink = $('forgotPasswordLink');
+        const appMain = $('appMain');
+        const sidebar = $('sidebar');
+        const sidebarOverlay = $('sidebarOverlay');
+        const hamburgerBtn = $('hamburgerBtn');
+        const darkToggle = $('darkToggle');
+        const logoutBtn = $('logoutBtn');
+        const modalOverlay = $('modalOverlay');
+        const modalContent = $('modalContent');
+        const modalTitle = $('modalTitle');
+        const modalBody = $('modalBody');
+        const modalCloseBtn = $('modalCloseBtn');
+        const toastContainer = $('toastContainer');
+
+        // ============================================================
+        //  TOAST SYSTEM
+        // ============================================================
+        function showToast(message, type = 'success') {
+            const icons = { success: 'fa-check-circle', error: 'fa-circle-exclamation', warning: 'fa-triangle-exclamation' };
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.innerHTML = `
+                <span class="toast-icon"><i class="fa-solid ${icons[type] || icons.success}"></i></span>
+                <span class="toast-msg">${message}</span>
+                <button class="toast-close"><i class="fa-solid fa-xmark"></i></button>
+            `;
+            el.querySelector('.toast-close').addEventListener('click', () => el.remove());
+            toastContainer.appendChild(el);
+            setTimeout(() => { if (el.parentNode) el.remove(); }, 4000);
+        }
+
+        // ============================================================
+        //  LOGIN
+        // ============================================================
+        function checkAuth() {
+            const logged = localStorage.getItem('ssm_logged') === 'true';
+            if (logged) {
+                landingPage.style.display = 'none';
+                appMain.style.display = 'block';
+                initApp();
+            } else {
+                landingPage.style.display = 'flex';
+                appMain.style.display = 'none';
+            }
+        }
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = $('username').value.trim();
+            const p = $('password').value.trim();
+            if (u === DEMO_CREDENTIALS.username && p === DEMO_CREDENTIALS.password) {
+                loginError.classList.remove('show');
+                loginSuccess.classList.add('show');
+                localStorage.setItem('ssm_logged', 'true');
+                localStorage.setItem('ssm_user', u);
+                setTimeout(() => {
+                    loginSuccess.classList.remove('show');
+                    checkAuth();
+                }, 600);
+            } else {
+                loginSuccess.classList.remove('show');
+                loginError.classList.add('show');
+                setTimeout(() => loginError.classList.remove('show'), 3000);
+            }
+        });
+
+        // Forgot password helper
+        forgotPasswordLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showToast('For demo access, use admin / admin123.', 'warning');
+        });
+
+        // Toggle password visibility
+        $('togglePwd').addEventListener('click', () => {
+            const inp = $('password');
+            const icon = $('togglePwd').querySelector('i');
+            if (inp.type === 'password') { inp.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash'; } else { inp.type = 'password';
+                icon.className = 'fa-solid fa-eye'; }
+        });
+
+        // ============================================================
+        //  LOGOUT
+        // ============================================================
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('ssm_logged');
+            localStorage.removeItem('ssm_user');
+            location.reload();
+        });
+
+        // ============================================================
+        //  DARK MODE
+        // ============================================================
+        function getDarkPref() { return localStorage.getItem('ssm_dark') === 'true'; }
+
+        function setDarkPref(v) {
+            localStorage.setItem('ssm_dark', String(v));
+            document.documentElement.setAttribute('data-theme', v ? 'dark' : '');
+            darkToggle.querySelector('i').className = v ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+        setDarkPref(getDarkPref());
+        darkToggle.addEventListener('click', () => setDarkPref(!getDarkPref()));
+
+        // ============================================================
+        //  SIDEBAR TOGGLE (mobile)
+        // ============================================================
+        function toggleSidebar(open) {
+            sidebar.classList.toggle('open', open);
+            sidebarOverlay.classList.toggle('show', open);
+        }
+        hamburgerBtn.addEventListener('click', () => toggleSidebar(!sidebar.classList.contains('open')));
+        sidebarOverlay.addEventListener('click', () => toggleSidebar(false));
+
+        // ============================================================
+        //  NAVIGATION
+        // ============================================================
+        document.querySelectorAll('.sidebar-nav a[data-page]').forEach(link => {
+            link.addEventListener('click', () => {
+                const page = link.dataset.page;
+                navigateTo(page);
+                if (window.innerWidth <= 992) toggleSidebar(false);
+            });
+        });
+
+        function navigateTo(page) {
+            currentPage = page;
+            document.querySelectorAll('.sidebar-nav a[data-page]').forEach(el => el.classList.toggle('active', el.dataset
+                .page === page));
+            document.querySelectorAll('.page-section').forEach(el => el.classList.toggle('active', el.id === 'page-' +
+                page));
+            const titles = {
+                dashboard: 'Dashboard',
+                services: 'Services',
+                providers: 'Providers',
+                customers: 'Customers',
+                bookings: 'Bookings',
+                categories: 'Categories',
+                reports: 'Reports',
+                about: 'About'
+            };
+            $('pageTitle').textContent = titles[page] || page;
+            if (page === 'dashboard') loadDashboard();
+            if (page === 'services') loadServices();
+            if (page === 'providers') loadProviders();
+            if (page === 'customers') loadCustomers();
+            if (page === 'bookings') loadBookings();
+            if (page === 'categories') loadCategories();
+            if (page === 'reports') populateReportFilters();
+        }
+
+        // ============================================================
+        //  API HELPERS
+        // ============================================================
+        async function apiFetch(endpoint, opts = {}) {
+            const url = `${API_BASE}${endpoint}`;
+
+            const resp = await fetch(url, {
+                ...opts,
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(opts.headers || {})
+                }
+            });
+
+            if (!resp.ok) {
+                const err = await resp.text().catch(() => '');
+                throw new Error(err || `HTTP ${resp.status}`);
+            }
+
+            // Handle empty responses from POST / PUT / DELETE
+            const text = await resp.text();
+
+            if (!text || !text.trim()) {
+                return null;
+            }
+
+            // Handle JSON responses
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                return text;
+            }
+        }
+
+        // ============================================================
+        //  DASHBOARD
+        // ============================================================
+        async function loadDashboard() {
+            try {
+                // Load services directly from the Spring Boot backend.
+                // The current backend exposes GET /services.
+                const services = await apiFetch('/services');
+
+                allServices = Array.isArray(services) ? services : [];
+
+                const totalServices = allServices.length;
+                const activeServices = allServices.filter(service =>
+                    String(service.status || '').toLowerCase() === 'active' ||
+                    String(service.status || '').toLowerCase() === 'available'
+                ).length;
+                const busyServices = allServices.filter(service =>
+                    String(service.status || '').toLowerCase() === 'busy'
+                ).length;
+
+                const categoryCounts = {};
+                allServices.forEach(service => {
+                    const category = service.category || 'Uncategorized';
+                    categoryCounts[category] = (categoryCounts[category] || 0) + 1;
+                });
+
+                const stats = {
+                    totalServices,
+                    activeServices,
+                    busyServices,
+                    totalProviders: Array.isArray(allProviders) ? allProviders.length : 0,
+                    totalCustomers: Array.isArray(allCustomers) ? allCustomers.length : 0,
+                    totalBookings: Array.isArray(allBookings) ? allBookings.length : 0,
+                    pendingBookings: Array.isArray(allBookings) ? allBookings.filter(b => String(b.status || '').toLowerCase() === 'pending').length : 0,
+                    completedBookings: Array.isArray(allBookings) ? allBookings.filter(b => String(b.status || '').toLowerCase() === 'completed').length : 0,
+                    categoryCounts
+                };
+
+                renderStats(stats);
+                renderCharts(stats);
+            } catch (e) {
+                console.error('Dashboard services API error:', e);
+                showToast('Unable to load dashboard data from Spring Boot.', 'error');
+                renderStats({
+                    totalServices: 0,
+                    activeServices: 0,
+                    busyServices: 0,
+                    totalProviders: 0,
+                    totalCustomers: 0,
+                    totalBookings: 0,
+                    pendingBookings: 0,
+                    completedBookings: 0,
+                    categoryCounts: {}
+                });
+                renderCharts({});
+            }
+        }
+
+        function renderStats(s) {
+            const items = [
+                { icon: 'blue', label: 'Total Services', value: s.totalServices || 0, iconFa: 'fa-briefcase' },
+                { icon: 'green', label: 'Active Services', value: s.activeServices || 0, iconFa: 'fa-circle-check' },
+                { icon: 'orange', label: 'Busy Services', value: s.busyServices || 0, iconFa: 'fa-clock' },
+                { icon: 'purple', label: 'Total Providers', value: s.totalProviders || 0, iconFa: 'fa-user-tie' },
+                { icon: 'cyan', label: 'Total Customers', value: s.totalCustomers || 0, iconFa: 'fa-users' },
+                { icon: 'pink', label: 'Total Bookings', value: s.totalBookings || 0, iconFa: 'fa-calendar-check' },
+                { icon: 'red', label: 'Pending Bookings', value: s.pendingBookings || 0, iconFa: 'fa-hourglass-half' },
+                { icon: 'indigo', label: 'Completed', value: s.completedBookings || 0, iconFa: 'fa-check-double' },
+            ];
+            $('statsGrid').innerHTML = items.map(item => `
+                <div class="stat-card">
+                    <div class="icon ${item.icon}"><i class="fa-solid ${item.iconFa}"></i></div>
+                    <div class="info"><h3>${item.value}</h3><span>${item.label}</span></div>
+                </div>
+            `).join('');
+        }
+
+        function renderCharts(s) {
+            // Category chart
+            const catData = s.categoryCounts || {};
+            const catLabels = Object.keys(catData);
+            const catValues = Object.values(catData);
+            if (catLabels.length === 0) { catLabels.push('No Data');
+                catValues.push(1); }
+            renderChart('chartCategory', catLabels, catValues, 'bar', ['#4f46e5', '#818cf8', '#22c55e', '#f59e0b', '#ef4444',
+                '#8b5cf6'
+            ]);
+
+            // Booking status
+            const bs = s.bookingStatusCounts || {};
+            const bsLabels = Object.keys(bs);
+            const bsValues = Object.values(bs);
+            if (bsLabels.length === 0) { bsLabels.push('No Data');
+                bsValues.push(1); }
+            renderChart('chartBookingStatus', bsLabels, bsValues, 'doughnut', ['#f59e0b', '#3b82f6', '#8b5cf6', '#22c55e',
+                '#ef4444'
+            ]);
+
+            // Service status
+            const ss = s.serviceStatusCounts || {};
+            const ssLabels = Object.keys(ss);
+            const ssValues = Object.values(ss);
+            if (ssLabels.length === 0) { ssLabels.push('No Data');
+                ssValues.push(1); }
+            renderChart('chartServiceStatus', ssLabels, ssValues, 'doughnut', ['#22c55e', '#f59e0b', '#94a3b8']);
+
+            // Monthly bookings
+            const mb = s.monthlyBookings || {};
+            const mbLabels = Object.keys(mb);
+            const mbValues = Object.values(mb);
+            if (mbLabels.length === 0) { mbLabels.push('No Data');
+                mbValues.push(1); }
+            renderChart('chartMonthly', mbLabels, mbValues, 'line', ['#4f46e5']);
+        }
+
+        function renderChart(id, labels, data, type, colors) {
+            const canvas = $(id);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (charts[id]) { charts[id].destroy(); }
+            charts[id] = new Chart(ctx, {
+                type: type,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors || ['#4f46e5', '#818cf8', '#22c55e', '#f59e0b', '#ef4444'],
+                        borderColor: colors ? colors[0] : '#4f46e5',
+                        borderWidth: 2,
+                        fill: type === 'line' ? false : undefined,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { display: type !== 'bar' && type !== 'line', position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 11 } } } },
+                    scales: type === 'bar' || type === 'line' ? { y: { beginAtZero: true, ticks: { stepSize: 1 } } } :
+                        {}
+                }
+            });
+        }
+
+        // ============================================================
+        //  SERVICES CRUD
+        // ============================================================
+        async function loadServices() {
+            const tbody = $('serviceTableBody');
+            tbody.innerHTML = '<tr class="loading-row"><td colspan="9">Loading...</td></tr>';
+            try {
+                allServices = await apiFetch('/services');
+                renderServices(allServices);
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="9" class="text-muted">Unable to load services.</td></tr>';
+                console.error(e);
+            }
+        }
+
+        function renderServices(list) {
+            const tbody = $('serviceTableBody');
+            if (!list || list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="text-muted">No services found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(s => `
+                <tr>
+                    <td>${s.id}</td>
+                    <td><strong>${s.serviceName}</strong><br><small class="text-muted">${s.description || ''}</small></td>
+                    <td>${s.category || '-'}</td>
+                    <td>${s.provider || '-'}</td>
+                    <td>₹${s.price || 0}</td>
+                    <td><span class="status-badge ${(s.status||'').toLowerCase()}">${s.status || 'N/A'}</span></td>
+                    <td>${s.rating || '-'}</td>
+                    <td>${s.location || '-'}</td>
+                    <td class="actions-cell">
+                        <button class="btn-icon view" data-id="${s.id}" title="View"><i class="fa-solid fa-eye"></i></button>
+                        <button class="btn-icon edit" data-id="${s.id}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-icon delete" data-id="${s.id}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            // Attach events
+            tbody.querySelectorAll('.view').forEach(b => b.addEventListener('click', () => viewService(b.dataset.id)));
+            tbody.querySelectorAll('.edit').forEach(b => b.addEventListener('click', () => editService(b.dataset.id)));
+            tbody.querySelectorAll('.delete').forEach(b => b.addEventListener('click', () => deleteService(b.dataset.id)));
+            // Populate category filter
+            populateCategoryFilter();
+        }
+
+        function populateCategoryFilter() {
+            const sel = $('serviceCategoryFilter');
+            const cats = [...new Set(allServices.map(s => s.category).filter(Boolean))];
+            const current = sel.value;
+            sel.innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option value="${c}">${c}</option>`)
+                .join('');
+            sel.value = current;
+        }
+
+        // Add Service Modal
+        $('addServiceBtn').addEventListener('click', () => {
+            openModal('Add Service', `
+                <form id="serviceForm">
+                    <div class="form-group"><label>Service Name *</label><input type="text" id="f_serviceName" required /></div>
+                    <div class="form-group"><label>Description</label><textarea id="f_description"></textarea></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Category *</label><input type="text" id="f_category" required /></div>
+                        <div class="form-group"><label>Provider *</label><input type="text" id="f_provider" required /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Price *</label><input type="number" id="f_price" step="0.01" required /></div>
+                        <div class="form-group"><label>Status</label><select id="f_status"><option value="AVAILABLE">Available</option><option value="BUSY">Busy</option><option value="INACTIVE">Inactive</option></select></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Location</label><input type="text" id="f_location" /></div>
+                        <div class="form-group"><label>Phone</label><input type="text" id="f_phone" /></div>
+                    </div>
+                    <div class="form-group"><label>Rating (0-5)</label><input type="number" id="f_rating" step="0.1" min="0" max="5" /></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Service</button>
+                    </div>
+                </form>
+            `);
+            $('serviceForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const data = {
+                    serviceName: $('f_serviceName').value.trim(),
+                    description: $('f_description').value.trim(),
+                    category: $('f_category').value.trim(),
+                    provider: $('f_provider').value.trim(),
+                    price: parseFloat($('f_price').value) || 0,
+                    status: $('f_status').value,
+                    location: $('f_location').value.trim(),
+                    phone: $('f_phone').value.trim(),
+                    rating: parseFloat($('f_rating').value) || 0,
+                };
+                if (!data.serviceName || !data.category || !data.provider || data.price <= 0) {
+                    showToast('Please fill all required fields correctly.', 'error');
+                    return;
+                }
+                try {
+                    await apiFetch('/services', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Service added successfully.');
+                    closeModal();
+                    loadServices();
+                } catch (e) { showToast('Unable to add service. Please try again.', 'error'); }
+            });
+        });
+
+        async function viewService(id) {
+            try {
+                const s = await apiFetch(`/services/${id}`);
+                openModal('Service Details', `
+                    <div style="display:grid;gap:8px;font-size:14px;">
+                        <p><strong>Name:</strong> ${s.serviceName}</p>
+                        <p><strong>Description:</strong> ${s.description || '-'}</p>
+                        <p><strong>Category:</strong> ${s.category || '-'}</p>
+                        <p><strong>Provider:</strong> ${s.provider || '-'}</p>
+                        <p><strong>Price:</strong> ₹${s.price || 0}</p>
+                        <p><strong>Status:</strong> <span class="status-badge ${(s.status||'').toLowerCase()}">${s.status || 'N/A'}</span></p>
+                        <p><strong>Location:</strong> ${s.location || '-'}</p>
+                        <p><strong>Phone:</strong> ${s.phone || '-'}</p>
+                        <p><strong>Rating:</strong> ${s.rating || '-'}</p>
+                    </div>
+                    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal()">Close</button></div>
+                `);
+            } catch (e) { showToast('Unable to load service details.', 'error'); }
+        }
+
+        async function editService(id) {
+            try {
+                const s = await apiFetch(`/services/${id}`);
+                openModal('Edit Service', `
+                    <form id="serviceForm">
+                        <div class="form-group"><label>Service Name *</label><input type="text" id="f_serviceName" value="${s.serviceName || ''}" required /></div>
+                        <div class="form-group"><label>Description</label><textarea id="f_description">${s.description || ''}</textarea></div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Category *</label><input type="text" id="f_category" value="${s.category || ''}" required /></div>
+                            <div class="form-group"><label>Provider *</label><input type="text" id="f_provider" value="${s.provider || ''}" required /></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Price *</label><input type="number" id="f_price" step="0.01" value="${s.price || 0}" required /></div>
+                            <div class="form-group"><label>Status</label><select id="f_status"><option value="AVAILABLE" ${s.status==='AVAILABLE'?'selected':''}>Available</option><option value="BUSY" ${s.status==='BUSY'?'selected':''}>Busy</option><option value="INACTIVE" ${s.status==='INACTIVE'?'selected':''}>Inactive</option></select></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Location</label><input type="text" id="f_location" value="${s.location || ''}" /></div>
+                            <div class="form-group"><label>Phone</label><input type="text" id="f_phone" value="${s.phone || ''}" /></div>
+                        </div>
+                        <div class="form-group"><label>Rating (0-5)</label><input type="number" id="f_rating" step="0.1" min="0" max="5" value="${s.rating || 0}" /></div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Update Service</button>
+                        </div>
+                    </form>
+                `);
+                $('serviceForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const data = {
+                        serviceName: $('f_serviceName').value.trim(),
+                        description: $('f_description').value.trim(),
+                        category: $('f_category').value.trim(),
+                        provider: $('f_provider').value.trim(),
+                        price: parseFloat($('f_price').value) || 0,
+                        status: $('f_status').value,
+                        location: $('f_location').value.trim(),
+                        phone: $('f_phone').value.trim(),
+                        rating: parseFloat($('f_rating').value) || 0,
+                    };
+                    try {
+                        await apiFetch(`/services/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+                        showToast('Service updated successfully.');
+                        closeModal();
+                        loadServices();
+                    } catch (e) { showToast('Unable to update service.', 'error'); }
+                });
+            } catch (e) { showToast('Unable to load service for editing.', 'error'); }
+        }
+
+        async function deleteService(id) {
+            openModal('Confirm Delete', `
+                <p style="font-size:15px;color:var(--text-secondary);">Are you sure you want to delete this record?</p>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                </div>
+            `);
+            $('confirmDeleteBtn').addEventListener('click', async () => {
+                try {
+                    await apiFetch(`/services/${id}`, { method: 'DELETE' });
+                    showToast('Service deleted successfully.');
+                    closeModal();
+                    loadServices();
+                } catch (e) { showToast('Unable to delete service.', 'error'); }
+            });
+        }
+
+        // Service filters
+        function applyServiceFilters() {
+            let list = [...allServices];
+            const search = $('serviceSearch').value.toLowerCase().trim();
+            const cat = $('serviceCategoryFilter').value;
+            const status = $('serviceStatusFilter').value;
+            const sort = $('serviceSort').value;
+
+            if (search) {
+                list = list.filter(s =>
+                    (s.serviceName || '').toLowerCase().includes(search) ||
+                    (s.description || '').toLowerCase().includes(search) ||
+                    (s.category || '').toLowerCase().includes(search) ||
+                    (s.provider || '').toLowerCase().includes(search) ||
+                    (s.location || '').toLowerCase().includes(search)
+                );
+            }
+            if (cat) list = list.filter(s => s.category === cat);
+            if (status) list = list.filter(s => s.status === status);
+
+            if (sort === 'priceLow') list.sort((a, b) => (a.price || 0) - (b.price || 0));
+            else if (sort === 'priceHigh') list.sort((a, b) => (b.price || 0) - (a.price || 0));
+            else if (sort === 'rating') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            else list.sort((a, b) => (a.serviceName || '').localeCompare(b.serviceName || ''));
+
+            renderServices(list);
+        }
+
+        $('serviceSearch').addEventListener('input', applyServiceFilters);
+        $('serviceCategoryFilter').addEventListener('change', applyServiceFilters);
+        $('serviceStatusFilter').addEventListener('change', applyServiceFilters);
+        $('serviceSort').addEventListener('change', applyServiceFilters);
+        $('clearServiceFilters').addEventListener('click', () => {
+            $('serviceSearch').value = '';
+            $('serviceCategoryFilter').value = '';
+            $('serviceStatusFilter').value = '';
+            $('serviceSort').value = 'name';
+            applyServiceFilters();
+        });
+
+        // ============================================================
+        //  PROVIDERS CRUD
+        // ============================================================
+        async function loadProviders() {
+            const tbody = $('providerTableBody');
+            tbody.innerHTML = '<tr class="loading-row"><td colspan="10">Loading...</td></tr>';
+            try {
+                allProviders = await apiFetch('/providers');
+                renderProviders(allProviders);
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-muted">Unable to load providers.</td></tr>';
+            }
+        }
+
+        function renderProviders(list) {
+            const tbody = $('providerTableBody');
+            if (!list || list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-muted">No providers found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(p => `
+                <tr>
+                    <td>${p.id}</td>
+                    <td><strong>${p.name}</strong></td>
+                    <td>${p.email || '-'}</td>
+                    <td>${p.phone || '-'}</td>
+                    <td>${p.specialization || '-'}</td>
+                    <td>${p.experience || '-'}</td>
+                    <td>${p.location || '-'}</td>
+                    <td><span class="status-badge ${(p.availability||'').toLowerCase()}">${p.availability || 'N/A'}</span></td>
+                    <td>${p.rating || '-'}</td>
+                    <td class="actions-cell">
+                        <button class="btn-icon edit" data-id="${p.id}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-icon delete" data-id="${p.id}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            tbody.querySelectorAll('.edit').forEach(b => b.addEventListener('click', () => editProvider(b.dataset.id)));
+            tbody.querySelectorAll('.delete').forEach(b => b.addEventListener('click', () => deleteProvider(b.dataset.id)));
+            // Populate specialization filter
+            const sel = $('providerSpecializationFilter');
+            const specs = [...new Set(list.map(p => p.specialization).filter(Boolean))];
+            const current = sel.value;
+            sel.innerHTML = '<option value="">All Specializations</option>' + specs.map(c =>
+                `<option value="${c}">${c}</option>`).join('');
+            sel.value = current;
+        }
+
+        function applyProviderFilters() {
+            let list = [...allProviders];
+            const search = $('providerSearch').value.toLowerCase().trim();
+            const spec = $('providerSpecializationFilter').value;
+            const avail = $('providerAvailabilityFilter').value;
+            if (search) list = list.filter(p => (p.name || '').toLowerCase().includes(search) || (p.specialization || '')
+                .toLowerCase().includes(search) || (p.location || '').toLowerCase().includes(search));
+            if (spec) list = list.filter(p => p.specialization === spec);
+            if (avail) list = list.filter(p => p.availability === avail);
+            renderProviders(list);
+        }
+        $('providerSearch').addEventListener('input', applyProviderFilters);
+        $('providerSpecializationFilter').addEventListener('change', applyProviderFilters);
+        $('providerAvailabilityFilter').addEventListener('change', applyProviderFilters);
+
+        $('addProviderBtn').addEventListener('click', () => {
+            openModal('Add Provider', `
+                <form id="providerForm">
+                    <div class="form-group"><label>Name *</label><input type="text" id="f_pname" required /></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Email</label><input type="email" id="f_pemail" /></div>
+                        <div class="form-group"><label>Phone</label><input type="text" id="f_pphone" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Specialization</label><input type="text" id="f_pspec" /></div>
+                        <div class="form-group"><label>Experience (years)</label><input type="number" id="f_pexp" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Location</label><input type="text" id="f_ploc" /></div>
+                        <div class="form-group"><label>Availability</label><select id="f_pavail"><option value="AVAILABLE">Available</option><option value="BUSY">Busy</option></select></div>
+                    </div>
+                    <div class="form-group"><label>Rating (0-5)</label><input type="number" id="f_prating" step="0.1" min="0" max="5" /></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Provider</button>
+                    </div>
+                </form>
+            `);
+            $('providerForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const data = {
+                    name: $('f_pname').value.trim(),
+                    email: $('f_pemail').value.trim(),
+                    phone: $('f_pphone').value.trim(),
+                    specialization: $('f_pspec').value.trim(),
+                    experience: parseInt($('f_pexp').value) || 0,
+                    location: $('f_ploc').value.trim(),
+                    availability: $('f_pavail').value,
+                    rating: parseFloat($('f_prating').value) || 0,
+                };
+                if (!data.name) { showToast('Name is required.', 'error'); return; }
+                try {
+                    await apiFetch('/providers', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Provider added successfully.');
+                    closeModal();
+                    loadProviders();
+                } catch (e) { showToast('Unable to add provider.', 'error'); }
+            });
+        });
+
+        async function editProvider(id) {
+            try {
+                const p = await apiFetch(`/providers/${id}`);
+                openModal('Edit Provider', `
+                    <form id="providerForm">
+                        <div class="form-group"><label>Name *</label><input type="text" id="f_pname" value="${p.name || ''}" required /></div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Email</label><input type="email" id="f_pemail" value="${p.email || ''}" /></div>
+                            <div class="form-group"><label>Phone</label><input type="text" id="f_pphone" value="${p.phone || ''}" /></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Specialization</label><input type="text" id="f_pspec" value="${p.specialization || ''}" /></div>
+                            <div class="form-group"><label>Experience (years)</label><input type="number" id="f_pexp" value="${p.experience || 0}" /></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Location</label><input type="text" id="f_ploc" value="${p.location || ''}" /></div>
+                            <div class="form-group"><label>Availability</label><select id="f_pavail"><option value="AVAILABLE" ${p.availability==='AVAILABLE'?'selected':''}>Available</option><option value="BUSY" ${p.availability==='BUSY'?'selected':''}>Busy</option></select></div>
+                        </div>
+                        <div class="form-group"><label>Rating (0-5)</label><input type="number" id="f_prating" step="0.1" min="0" max="5" value="${p.rating || 0}" /></div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Update Provider</button>
+                        </div>
+                    </form>
+                `);
+                $('providerForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const data = {
+                        name: $('f_pname').value.trim(),
+                        email: $('f_pemail').value.trim(),
+                        phone: $('f_pphone').value.trim(),
+                        specialization: $('f_pspec').value.trim(),
+                        experience: parseInt($('f_pexp').value) || 0,
+                        location: $('f_ploc').value.trim(),
+                        availability: $('f_pavail').value,
+                        rating: parseFloat($('f_prating').value) || 0,
+                    };
+                    try {
+                        await apiFetch(`/providers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+                        showToast('Provider updated successfully.');
+                        closeModal();
+                        loadProviders();
+                    } catch (e) { showToast('Unable to update provider.', 'error'); }
+                });
+            } catch (e) { showToast('Unable to load provider.', 'error'); }
+        }
+
+        async function deleteProvider(id) {
+            openModal('Confirm Delete', `
+                <p style="font-size:15px;color:var(--text-secondary);">Are you sure you want to delete this record?</p>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                </div>
+            `);
+            $('confirmDeleteBtn').addEventListener('click', async () => {
+                try {
+                    await apiFetch(`/providers/${id}`, { method: 'DELETE' });
+                    showToast('Provider deleted successfully.');
+                    closeModal();
+                    loadProviders();
+                } catch (e) { showToast('Unable to delete provider.', 'error'); }
+            });
+        }
+
+        // ============================================================
+        //  CUSTOMERS CRUD
+        // ============================================================
+        async function loadCustomers() {
+            const tbody = $('customerTableBody');
+            tbody.innerHTML = '<tr class="loading-row"><td colspan="8">Loading...</td></tr>';
+            try {
+                allCustomers = await apiFetch('/customers');
+                renderCustomers(allCustomers);
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-muted">Unable to load customers.</td></tr>';
+            }
+        }
+
+        function renderCustomers(list) {
+            const tbody = $('customerTableBody');
+            if (!list || list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-muted">No customers found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(c => `
+                <tr>
+                    <td>${c.id}</td>
+                    <td><strong>${c.name}</strong></td>
+                    <td>${c.email || '-'}</td>
+                    <td>${c.phone || '-'}</td>
+                    <td>${c.address || '-'}</td>
+                    <td>${c.city || '-'}</td>
+                    <td>${c.registrationDate || '-'}</td>
+                    <td class="actions-cell">
+                        <button class="btn-icon edit" data-id="${c.id}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-icon delete" data-id="${c.id}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            tbody.querySelectorAll('.edit').forEach(b => b.addEventListener('click', () => editCustomer(b.dataset.id)));
+            tbody.querySelectorAll('.delete').forEach(b => b.addEventListener('click', () => deleteCustomer(b.dataset.id)));
+        }
+
+        function applyCustomerFilters() {
+            let list = [...allCustomers];
+            const search = $('customerSearch').value.toLowerCase().trim();
+            if (search) list = list.filter(c => (c.name || '').toLowerCase().includes(search) || (c.email || '')
+                .toLowerCase().includes(search) || (c.city || '').toLowerCase().includes(search));
+            renderCustomers(list);
+        }
+        $('customerSearch').addEventListener('input', applyCustomerFilters);
+
+        $('addCustomerBtn').addEventListener('click', () => {
+            openModal('Add Customer', `
+                <form id="customerForm">
+                    <div class="form-group"><label>Name *</label><input type="text" id="f_cname" required /></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Email</label><input type="email" id="f_cemail" /></div>
+                        <div class="form-group"><label>Phone</label><input type="text" id="f_cphone" /></div>
+                    </div>
+                    <div class="form-group"><label>Address</label><input type="text" id="f_caddr" /></div>
+                    <div class="form-group"><label>City</label><input type="text" id="f_ccity" /></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Customer</button>
+                    </div>
+                </form>
+            `);
+            $('customerForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const data = {
+                    name: $('f_cname').value.trim(),
+                    email: $('f_cemail').value.trim(),
+                    phone: $('f_cphone').value.trim(),
+                    address: $('f_caddr').value.trim(),
+                    city: $('f_ccity').value.trim(),
+                };
+                if (!data.name) { showToast('Name is required.', 'error'); return; }
+                try {
+                    await apiFetch('/customers', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Customer added successfully.');
+                    closeModal();
+                    loadCustomers();
+                } catch (e) { showToast('Unable to add customer.', 'error'); }
+            });
+        });
+
+        async function editCustomer(id) {
+            try {
+                const c = await apiFetch(`/customers/${id}`);
+                openModal('Edit Customer', `
+                    <form id="customerForm">
+                        <div class="form-group"><label>Name *</label><input type="text" id="f_cname" value="${c.name || ''}" required /></div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Email</label><input type="email" id="f_cemail" value="${c.email || ''}" /></div>
+                            <div class="form-group"><label>Phone</label><input type="text" id="f_cphone" value="${c.phone || ''}" /></div>
+                        </div>
+                        <div class="form-group"><label>Address</label><input type="text" id="f_caddr" value="${c.address || ''}" /></div>
+                        <div class="form-group"><label>City</label><input type="text" id="f_ccity" value="${c.city || ''}" /></div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Update Customer</button>
+                        </div>
+                    </form>
+                `);
+                $('customerForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const data = {
+                        name: $('f_cname').value.trim(),
+                        email: $('f_cemail').value.trim(),
+                        phone: $('f_cphone').value.trim(),
+                        address: $('f_caddr').value.trim(),
+                        city: $('f_ccity').value.trim(),
+                    };
+                    try {
+                        await apiFetch(`/customers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+                        showToast('Customer updated successfully.');
+                        closeModal();
+                        loadCustomers();
+                    } catch (e) { showToast('Unable to update customer.', 'error'); }
+                });
+            } catch (e) { showToast('Unable to load customer.', 'error'); }
+        }
+
+        async function deleteCustomer(id) {
+            openModal('Confirm Delete', `
+                <p style="font-size:15px;color:var(--text-secondary);">Are you sure you want to delete this record?</p>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                </div>
+            `);
+            $('confirmDeleteBtn').addEventListener('click', async () => {
+                try {
+                    await apiFetch(`/customers/${id}`, { method: 'DELETE' });
+                    showToast('Customer deleted successfully.');
+                    closeModal();
+                    loadCustomers();
+                } catch (e) { showToast('Unable to delete customer.', 'error'); }
+            });
+        }
+
+        // ============================================================
+        //  BOOKINGS CRUD
+        // ============================================================
+        async function loadBookings() {
+            const tbody = $('bookingTableBody');
+            tbody.innerHTML = '<tr class="loading-row"><td colspan="8">Loading...</td></tr>';
+            try {
+                allBookings = await apiFetch('/bookings');
+                renderBookings(allBookings);
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-muted">Unable to load bookings.</td></tr>';
+            }
+        }
+
+        function renderBookings(list) {
+            const tbody = $('bookingTableBody');
+            if (!list || list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-muted">No bookings found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(b => `
+                <tr>
+                    <td>${b.id}</td>
+                    <td>${b.customer || '-'}</td>
+                    <td>${b.service || '-'}</td>
+                    <td>${b.provider || '-'}</td>
+                    <td>${b.bookingDate || '-'}</td>
+                    <td>₹${b.amount || 0}</td>
+                    <td><span class="status-badge ${(b.status||'').toLowerCase().replace('_','')}">${b.status || 'N/A'}</span></td>
+                    <td class="actions-cell">
+                        <button class="btn-icon edit" data-id="${b.id}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-icon delete" data-id="${b.id}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            tbody.querySelectorAll('.edit').forEach(b => b.addEventListener('click', () => editBooking(b.dataset.id)));
+            tbody.querySelectorAll('.delete').forEach(b => b.addEventListener('click', () => deleteBooking(b.dataset.id)));
+        }
+
+        function applyBookingFilters() {
+            let list = [...allBookings];
+            const search = $('bookingSearch').value.toLowerCase().trim();
+            const status = $('bookingStatusFilter').value;
+            if (search) list = list.filter(b => (b.customer || '').toLowerCase().includes(search) || (b.service || '')
+                .toLowerCase().includes(search) || (b.provider || '').toLowerCase().includes(search));
+            if (status) list = list.filter(b => b.status === status);
+            renderBookings(list);
+        }
+        $('bookingSearch').addEventListener('input', applyBookingFilters);
+        $('bookingStatusFilter').addEventListener('change', applyBookingFilters);
+
+        $('addBookingBtn').addEventListener('click', () => {
+            // Build dropdowns from existing data
+            const serviceOpts = allServices.map(s => `<option value="${s.id}">${s.serviceName}</option>`).join('');
+            const providerOpts = allProviders.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            const customerOpts = allCustomers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            openModal('Create Booking', `
+                <form id="bookingForm">
+                    <div class="form-group"><label>Customer *</label><select id="f_bcustomer" required><option value="">Select</option>${customerOpts}</select></div>
+                    <div class="form-group"><label>Service *</label><select id="f_bservice" required><option value="">Select</option>${serviceOpts}</select></div>
+                    <div class="form-group"><label>Provider *</label><select id="f_bprovider" required><option value="">Select</option>${providerOpts}</select></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Date *</label><input type="date" id="f_bdate" required /></div>
+                        <div class="form-group"><label>Time</label><input type="time" id="f_btime" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Amount</label><input type="number" id="f_bamount" step="0.01" /></div>
+                        <div class="form-group"><label>Status</label><select id="f_bstatus"><option value="PENDING">Pending</option><option value="CONFIRMED">Confirmed</option><option value="IN_PROGRESS">In Progress</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option></select></div>
+                    </div>
+                    <div class="form-group"><label>Notes</label><textarea id="f_bnotes"></textarea></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Booking</button>
+                    </div>
+                </form>
+            `);
+            $('bookingForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const data = {
+                    customer: $('f_bcustomer').value,
+                    service: $('f_bservice').value,
+                    provider: $('f_bprovider').value,
+                    bookingDate: $('f_bdate').value,
+                    bookingTime: $('f_btime').value,
+                    amount: parseFloat($('f_bamount').value) || 0,
+                    status: $('f_bstatus').value,
+                    notes: $('f_bnotes').value.trim(),
+                };
+                if (!data.customer || !data.service || !data.provider || !data.bookingDate) {
+                    showToast('Please fill all required fields.', 'error');
+                    return;
+                }
+                try {
+                    await apiFetch('/bookings', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Booking created successfully.');
+                    closeModal();
+                    loadBookings();
+                } catch (e) { showToast('Unable to create booking.', 'error'); }
+            });
+        });
+
+        async function editBooking(id) {
+            try {
+                const b = await apiFetch(`/bookings/${id}`);
+                const serviceOpts = allServices.map(s =>
+                    `<option value="${s.id}" ${s.id==b.service?'selected':''}>${s.serviceName}</option>`).join('');
+                const providerOpts = allProviders.map(p =>
+                    `<option value="${p.id}" ${p.id==b.provider?'selected':''}>${p.name}</option>`).join('');
+                const customerOpts = allCustomers.map(c =>
+                    `<option value="${c.id}" ${c.id==b.customer?'selected':''}>${c.name}</option>`).join('');
+                openModal('Edit Booking', `
+                    <form id="bookingForm">
+                        <div class="form-group"><label>Customer *</label><select id="f_bcustomer" required>${customerOpts}</select></div>
+                        <div class="form-group"><label>Service *</label><select id="f_bservice" required>${serviceOpts}</select></div>
+                        <div class="form-group"><label>Provider *</label><select id="f_bprovider" required>${providerOpts}</select></div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Date *</label><input type="date" id="f_bdate" value="${b.bookingDate || ''}" required /></div>
+                            <div class="form-group"><label>Time</label><input type="time" id="f_btime" value="${b.bookingTime || ''}" /></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Amount</label><input type="number" id="f_bamount" step="0.01" value="${b.amount || 0}" /></div>
+                            <div class="form-group"><label>Status</label><select id="f_bstatus"><option value="PENDING" ${b.status==='PENDING'?'selected':''}>Pending</option><option value="CONFIRMED" ${b.status==='CONFIRMED'?'selected':''}>Confirmed</option><option value="IN_PROGRESS" ${b.status==='IN_PROGRESS'?'selected':''}>In Progress</option><option value="COMPLETED" ${b.status==='COMPLETED'?'selected':''}>Completed</option><option value="CANCELLED" ${b.status==='CANCELLED'?'selected':''}>Cancelled</option></select></div>
+                        </div>
+                        <div class="form-group"><label>Notes</label><textarea id="f_bnotes">${b.notes || ''}</textarea></div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Update Booking</button>
+                        </div>
+                    </form>
+                `);
+                $('bookingForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const data = {
+                        customer: $('f_bcustomer').value,
+                        service: $('f_bservice').value,
+                        provider: $('f_bprovider').value,
+                        bookingDate: $('f_bdate').value,
+                        bookingTime: $('f_btime').value,
+                        amount: parseFloat($('f_bamount').value) || 0,
+                        status: $('f_bstatus').value,
+                        notes: $('f_bnotes').value.trim(),
+                    };
+                    try {
+                        await apiFetch(`/bookings/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+                        showToast('Booking updated successfully.');
+                        closeModal();
+                        loadBookings();
+                    } catch (e) { showToast('Unable to update booking.', 'error'); }
+                });
+            } catch (e) { showToast('Unable to load booking.', 'error'); }
+        }
+
+        async function deleteBooking(id) {
+            openModal('Confirm Delete', `
+                <p style="font-size:15px;color:var(--text-secondary);">Are you sure you want to delete this record?</p>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                </div>
+            `);
+            $('confirmDeleteBtn').addEventListener('click', async () => {
+                try {
+                    await apiFetch(`/bookings/${id}`, { method: 'DELETE' });
+                    showToast('Booking deleted successfully.');
+                    closeModal();
+                    loadBookings();
+                } catch (e) { showToast('Unable to delete booking.', 'error'); }
+            });
+        }
+
+        // ============================================================
+        //  CATEGORIES CRUD
+        // ============================================================
+        async function loadCategories() {
+            const tbody = $('categoryTableBody');
+            tbody.innerHTML = '<tr class="loading-row"><td colspan="5">Loading...</td></tr>';
+            try {
+                allCategories = await apiFetch('/categories');
+                renderCategories(allCategories);
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-muted">Unable to load categories.</td></tr>';
+            }
+        }
+
+        function renderCategories(list) {
+            const tbody = $('categoryTableBody');
+            if (!list || list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-muted">No categories found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(c => `
+                <tr>
+                    <td>${c.id}</td>
+                    <td><strong>${c.name}</strong></td>
+                    <td>${c.description || '-'}</td>
+                    <td><span class="status-badge ${(c.status||'').toLowerCase()}">${c.status || 'N/A'}</span></td>
+                    <td class="actions-cell">
+                        <button class="btn-icon edit" data-id="${c.id}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-icon delete" data-id="${c.id}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            tbody.querySelectorAll('.edit').forEach(b => b.addEventListener('click', () => editCategory(b.dataset.id)));
+            tbody.querySelectorAll('.delete').forEach(b => b.addEventListener('click', () => deleteCategory(b.dataset.id)));
+        }
+
+        $('addCategoryBtn').addEventListener('click', () => {
+            openModal('Add Category', `
+                <form id="categoryForm">
+                    <div class="form-group"><label>Name *</label><input type="text" id="f_catname" required /></div>
+                    <div class="form-group"><label>Description</label><textarea id="f_catdesc"></textarea></div>
+                    <div class="form-group"><label>Status</label><select id="f_catstatus"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Category</button>
+                    </div>
+                </form>
+            `);
+            $('categoryForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const data = {
+                    name: $('f_catname').value.trim(),
+                    description: $('f_catdesc').value.trim(),
+                    status: $('f_catstatus').value,
+                };
+                if (!data.name) { showToast('Name is required.', 'error'); return; }
+                try {
+                    await apiFetch('/categories', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Category added successfully.');
+                    closeModal();
+                    loadCategories();
+                } catch (e) { showToast('Unable to add category.', 'error'); }
+            });
+        });
+
+        async function editCategory(id) {
+            try {
+                const c = await apiFetch(`/categories/${id}`);
+                openModal('Edit Category', `
+                    <form id="categoryForm">
+                        <div class="form-group"><label>Name *</label><input type="text" id="f_catname" value="${c.name || ''}" required /></div>
+                        <div class="form-group"><label>Description</label><textarea id="f_catdesc">${c.description || ''}</textarea></div>
+                        <div class="form-group"><label>Status</label><select id="f_catstatus"><option value="ACTIVE" ${c.status==='ACTIVE'?'selected':''}>Active</option><option value="INACTIVE" ${c.status==='INACTIVE'?'selected':''}>Inactive</option></select></div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Update Category</button>
+                        </div>
+                    </form>
+                `);
+                $('categoryForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const data = {
+                        name: $('f_catname').value.trim(),
+                        description: $('f_catdesc').value.trim(),
+                        status: $('f_catstatus').value,
+                    };
+                    try {
+                        await apiFetch(`/categories/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+                        showToast('Category updated successfully.');
+                        closeModal();
+                        loadCategories();
+                    } catch (e) { showToast('Unable to update category.', 'error'); }
+                });
+            } catch (e) { showToast('Unable to load category.', 'error'); }
+        }
+
+        async function deleteCategory(id) {
+            openModal('Confirm Delete', `
+                <p style="font-size:15px;color:var(--text-secondary);">Are you sure you want to delete this record?</p>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                </div>
+            `);
+            $('confirmDeleteBtn').addEventListener('click', async () => {
+                try {
+                    await apiFetch(`/categories/${id}`, { method: 'DELETE' });
+                    showToast('Category deleted successfully.');
+                    closeModal();
+                    loadCategories();
+                } catch (e) { showToast('Unable to delete category.', 'error'); }
+            });
+        }
+
+        // ============================================================
+        //  REPORTS
+        // ============================================================
+        function populateReportFilters() {
+            const sel = $('reportCategory');
+            const cats = [...new Set(allServices.map(s => s.category).filter(Boolean))];
+            const current = sel.value;
+            sel.innerHTML = '<option value="">All</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+            sel.value = current;
+        }
+
+        $('applyReportBtn').addEventListener('click', async () => {
+            try {
+                const dateFrom = $('reportDateFrom').value;
+                const dateTo = $('reportDateTo').value;
+                const category = $('reportCategory').value;
+                const status = $('reportStatus').value;
+                // Build query
+                let url = '/services?';
+                const params = [];
+                if (category) params.push(`category=${encodeURIComponent(category)}`);
+                if (status) params.push(`status=${encodeURIComponent(status)}`);
+                // For date, we'll filter client-side since backend may not support date range on services
+                let list = await apiFetch('/services' + (params.length ? '?' + params.join('&') : ''));
+                // Client-side date filter (if service has createdAt)
+                if (dateFrom || dateTo) {
+                    list = list.filter(s => {
+                        const d = s.createdAt || s.bookingDate || '';
+                        if (!d) return true;
+                        const dt = new Date(d);
+                        if (dateFrom && dt < new Date(dateFrom)) return false;
+                        if (dateTo && dt > new Date(dateTo + 'T23:59:59')) return false;
+                        return true;
+                    });
+                }
+                const content = $('reportContent');
+                if (!list || list.length === 0) {
+                    content.innerHTML = '<p class="text-muted">No records match the filters.</p>';
+                    return;
+                }
+                let html =
+                    `<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:var(--gray-100);">`;
+                const headers = Object.keys(list[0]).filter(k => !['id', 'createdAt'].includes(k));
+                headers.forEach(h => { html += `<th style="padding:8px 12px;text-align:left;">${h}</th>`; });
+                html += `</tr></thead><tbody>`;
+                list.slice(0, 50).forEach(row => {
+                    html += `<tr>`;
+                    headers.forEach(h => { html += `<td style="padding:8px 12px;border-bottom:1px solid var(--border-color);">${row[h] ?? '-'}</td>`; });
+                    html += `</tr>`;
+                });
+                if (list.length > 50) html +=
+                    `<tr><td colspan="${headers.length}" style="padding:8px;text-align:center;color:var(--text-secondary);">... and ${list.length - 50} more</td></tr>`;
+                html += `</tbody></table>`;
+                content.innerHTML = html;
+                showToast(`Report generated: ${list.length} records.`, 'success');
+            } catch (e) {
+                showToast('Unable to generate report.', 'error');
+            }
+        });
+
+        $('exportCsvBtn').addEventListener('click', () => {
+            const content = $('reportContent');
+            const table = content.querySelector('table');
+            if (!table) { showToast('No data to export. Generate a report first.', 'warning'); return; }
+            let csv = '';
+            const rows = table.querySelectorAll('tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('th,td');
+                csv += Array.from(cells).map(c => '"' + c.textContent.replace(/"/g, '""').trim() + '"').join(',') +
+                    '\n';
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'report.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV exported successfully.');
+        });
+
+        $('printReportBtn').addEventListener('click', () => {
+            window.print();
+        });
+
+        // ============================================================
+        //  MODAL HELPERS
+        // ============================================================
+        function openModal(title, bodyHtml) {
+            modalTitle.textContent = title;
+            modalBody.innerHTML = bodyHtml;
+            modalOverlay.classList.add('show');
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('show');
+        }
+        modalCloseBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+        // Make functions globally accessible for inline onclick
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+
+        // ============================================================
+        //  NOTIFICATIONS (demo)
+        // ============================================================
+        $('notifBtn').addEventListener('click', () => {
+            showToast('📬 You have 3 new notifications.', 'warning');
+        });
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        function initApp() {
+            // Load initial data
+            loadDashboard();
+            loadServices();
+            loadProviders();
+            loadCustomers();
+            loadBookings();
+            loadCategories();
+            // Global search redirect
+            $('globalSearch').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const q = e.target.value.trim();
+                    if (q) {
+                        navigateTo('services');
+                        $('serviceSearch').value = q;
+                        applyServiceFilters();
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        //  BOOT
+        // ============================================================
+        checkAuth();
+    </script>
+</body>
+</html>
